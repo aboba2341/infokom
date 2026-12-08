@@ -1,0 +1,122 @@
+services:
+  pg-primary:
+    image: postgres:16-alpine
+    container_name: sensors-pg-primary
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: ${PG_DB}
+      POSTGRES_USER: ${PG_USER}
+      POSTGRES_PASSWORD: ${PG_PASSWORD}
+      REPL_USER: ${REPL_USER}
+      REPL_PASSWORD: ${REPL_PASSWORD}
+    volumes:
+      - ./primary-init/01-setup-replication.sh:/docker-entrypoint-initdb.d/01-setup-replication.sh:ro
+      - pg-primary-data:/var/lib/postgresql/data
+    command:
+      - "postgres"
+      - "-c"
+      - "wal_level=replica"
+      - "-c"
+      - "max_wal_senders=10"
+      - "-c"
+      - "max_replication_slots=10"
+      - "-c"
+      - "hot_standby=on"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U ${PG_USER} -d ${PG_DB} && PGPASSWORD=${PG_PASSWORD} psql -h 127.0.0.1 -U ${PG_USER} -d ${PG_DB} -tAc \"SELECT 1 FROM information_schema.tables WHERE table_name='sensor_readings'\" | grep -q 1"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  pg-replica:
+    image: postgres:16-alpine
+    container_name: sensors-pg-replica
+    ports:
+      - "5433:5432"
+    depends_on:
+      pg-primary:
+        condition: service_healthy
+    environment:
+      PGDATA: /var/lib/postgresql/data
+      REPL_USER: ${REPL_USER}
+      REPL_PASSWORD: ${REPL_PASSWORD}
+      POSTGRES_PASSWORD: ${PG_PASSWORD}
+    volumes:
+      - ./replica-init/start-replica.sh:/scripts/start-replica.sh:ro
+      - pg-replica-data:/var/lib/postgresql/data
+    entrypoint: ["/bin/sh", "/scripts/start-replica.sh"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U ${PG_USER} -d ${PG_DB}"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  telemetry-app:
+    build: ./service
+    container_name: sensors-telemetry-app
+    ports:
+      - "8000:8000"
+    environment:
+      PG_DB: ${PG_DB}
+      PG_USER: ${PG_USER}
+      PG_PASSWORD: ${PG_PASSWORD}
+      PRIMARY_HOST: ${PRIMARY_HOST}
+      REPLICA_HOST: ${REPLICA_HOST}
+    depends_on:
+      pg-primary:
+        condition: service_healthy
+      pg-replica:
+        condition: service_healthy
+
+  pg-exporter-primary:
+    image: prometheuscommunity/postgres-exporter:v0.16.0
+    container_name: sensors-pg-exporter-primary
+    environment:
+      DATA_SOURCE_NAME: "postgresql://${PG_USER}:${PG_PASSWORD}@pg-primary:5432/${PG_DB}?sslmode=disable"
+    ports:
+      - "9187:9187"
+    depends_on:
+      pg-primary:
+        condition: service_healthy
+
+  pg-exporter-replica:
+    image: prometheuscommunity/postgres-exporter:v0.16.0
+    container_name: sensors-pg-exporter-replica
+    environment:
+      DATA_SOURCE_NAME: "postgresql://${PG_USER}:${PG_PASSWORD}@pg-replica:5432/${PG_DB}?sslmode=disable"
+    ports:
+      - "9188:9187"
+    depends_on:
+      pg-replica:
+        condition: service_healthy
+
+  prometheus:
+    image: prom/prometheus:v3.2.1
+    container_name: sensors-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    depends_on:
+      - pg-exporter-primary
+      - pg-exporter-replica
+
+  grafana:
+    image: grafana/grafana:11.5.2
+    container_name: sensors-grafana
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - grafana-data:/var/lib/grafana
+    depends_on:
+      - prometheus
+
+volumes:
+  pg-primary-data:
+  pg-replica-data:
+  grafana-data:
