@@ -1,0 +1,317 @@
+[
+  {
+    "timestamp": "2026-12-08T20:19:49.004797+00:00",
+    "level": "INFO",
+    "service": "auth-gateway",
+    "message": "Успешная проверка JWT токена пользователя user_id=4812 [seq=1]",
+    "trace_id": "tr-auth-1001-0"
+  },
+  {
+    "timestamp": "2026-12-08T20:20:03.004797+00:00",
+    "level": "INFO",
+    "service": "order-router",
+    "message": "Создана заявка на доставку заказа #90411 в складской контур [seq=2]",
+    "trace_id": "tr-ord-1002-0"
+  },
+  {
+    "timestamp": "2026-12-08T20:20:17.004797+00:00",
+    "level": "WARN",
+    "service": "payment-engine",
+    "message": "Повышенная задержка ответа эквайринга (1420 ms), выполнен retry #1 [seq=3]",
+    "trace_id": "tr-pay-1003-0"
+  },
+  {
+    "timestamp": "2026-12-08T20:20:31.004797+00:00",
+    "level": "ERROR",
+    "service": "payment-engine",
+    "message": "Таймаут соединения с банком-эмитентом при списании средств [seq=4]",
+    "trace_id": "trace-err-9f81c42a"
+  },
+  {
+    "timestamp": "2026-12-08T20:20:45.004797+00:00",
+    "level": "ERROR",
+    "service": "payment-engine",
+    "message": "Отмена транзакции из-за ошибки таймаута шлюза оплаты [seq=5]",
+    "trace_id": "trace-err-9f81c42a"
+  },
+  {
+    "timestamp": "2026-12-08T20:20:59.004797+00:00",
+    "level": "INFO",
+    "service": "search-indexer",
+    "message": "Обновлён поисковый документ карточки товара SKU-77210 [seq=6]",
+    "trace_id": "tr-srch-1004-0"
+  },
+  {
+    "timestamp": "2026-12-08T20:21:13.004797+00:00",
+    "level": "WARN",
+    "service": "auth-gateway",
+    "message": "Превышен порог неудачных попыток входа с IP 10.24.8.19 (rate limit) [seq=7]",
+    "trace_id": "tr-auth-1005-0"
+  },
+  {
+    "timestamp": "2026-12-08T20:21:27.004797+00:00",
+    "level": "ERROR",
+    "service": "order-router",
+    "message": "Сбой сериализации ответа от сервиса остатков: поле warehouse_id пустое [seq=8]",
+    "trace_id": "tr-ord-1006-0"
+  },
+  {
+    "timestamp": "2026-12-08T20:21:41.004797+00:00",
+    "level": "INFO",
+    "service": "order-router",
+    "message": "Статус заказа #90411 переведён в ASSEMBLED [seq=9]",
+    "trace_id": "tr-ord-1002-0"
+  },
+  {
+    "timestamp": "2026-12-08T20:21:55.004797+00:00",
+    "level": "INFO",
+    "service": "payment-engine",
+    "message": "Платёж по заказу #90415 успешно подтверждён [seq=10]",
+    "trace_id": "tr-pay-1007-0"
+  },
+  {
+    "timestamp": "2026-12-08T20:22:09.004797+00:00",
+    "level": "WARN",
+    "service": "search-indexer",
+    "message": "Очередь индексации каталога выросла до 850 элементов [seq=11]",
+    "trace_id": "tr-srch-1008-0"
+  },
+  {
+    "timestamp": "2026-12-08T20:22:23.004797+00:00",
+    "level": "ERROR",
+    "service": "auth-gateway",
+    "message": "Недоступен кэш сессий Redis: ошибка подключения к узлу redis-cache:6379 [seq=12]",
+    "trace_id": "tr-auth-1009-0"
+  },
+  {
+    "timestamp": "2026-12-08T20:22:37.004797+00:00",
+    "level": "INFO",
+    "service": "auth-gateway",
+    "message": "Обновлён refresh-токен сессии мобильного клиента [seq=13]",
+    "trace_id": "tr-auth-1010-0"
+  },
+  {
+    "timestamp": "2026-12-08T20:22:51.004797+00:00",
+    "level": "INFO",
+    "service": "payment-engine",
+    "message": "Сформирован кассовый чек ОФД для заказа #90415 [seq=14]",
+    "trace_id": "tr-pay-1007-0"
+  },
+  {
+    "timestamp": "2026-12-08T20:23:05.004797+00:00",
+    "level": "WARN",
+    "service": "order-router",
+    "message": "Курьерский слот на 18:00 заполнен на 95%, переключение на резервный интервал [seq=15]",
+    "trace_id": "tr-ord-1011-0"
+  },
+  {
+    "timestamp": "2026-12-08T20:23:19.004797+00:00",
+    "level": "INFO",
+    "service": "auth-gateway",
+    "message": "Успешная проверка JWT токена пользователя user_id=4812 [seq=16]",
+    "trace_id": "tr-auth-1001-1"
+  },
+  {
+    "timestamp": "2026-12-08T20:23:33.004797+00:00",
+    "level": "INFO",
+    "service": "order-router",
+    "message": "Создана заявка на доставку заказа #90411 в складской контур [seq=17]",
+    "trace_id": "tr-ord-1002-1"
+  },
+  {
+    "timestamp": "2026-12-08T20:23:47.004797+00:00",
+    "level": "WARN",
+    "service": "payment-engine",
+    "message": "Повышенная задержка ответа эквайринга (1420 ms), выполнен retry #1 [seq=18]",
+    "trace_id": "tr-pay-1003-1"
+  },
+  {
+    "timestamp": "2026-12-08T20:24:01.004797+00:00",
+    "level": "ERROR",
+    "service": "payment-engine",
+    "message": "Таймаут соединения с банком-эмитентом при списании средств [seq=19]",
+    "trace_id": "trace-err-9f81c42a-1"
+  },
+  {
+    "timestamp": "2026-12-08T20:24:15.004797+00:00",
+    "level": "ERROR",
+    "service": "payment-engine",
+    "message": "Отмена транзакции из-за ошибки таймаута шлюза оплаты [seq=20]",
+    "trace_id": "trace-err-9f81c42a-1"
+  },
+  {
+    "timestamp": "2026-12-08T20:24:29.004797+00:00",
+    "level": "INFO",
+    "service": "search-indexer",
+    "message": "Обновлён поисковый документ карточки товара SKU-77210 [seq=21]",
+    "trace_id": "tr-srch-1004-1"
+  },
+  {
+    "timestamp": "2026-12-08T20:24:43.004797+00:00",
+    "level": "WARN",
+    "service": "auth-gateway",
+    "message": "Превышен порог неудачных попыток входа с IP 10.24.8.19 (rate limit) [seq=22]",
+    "trace_id": "tr-auth-1005-1"
+  },
+  {
+    "timestamp": "2026-12-08T20:24:57.004797+00:00",
+    "level": "ERROR",
+    "service": "order-router",
+    "message": "Сбой сериализации ответа от сервиса остатков: поле warehouse_id пустое [seq=23]",
+    "trace_id": "tr-ord-1006-1"
+  },
+  {
+    "timestamp": "2026-12-08T20:25:11.004797+00:00",
+    "level": "INFO",
+    "service": "order-router",
+    "message": "Статус заказа #90411 переведён в ASSEMBLED [seq=24]",
+    "trace_id": "tr-ord-1002-1"
+  },
+  {
+    "timestamp": "2026-12-08T20:25:25.004797+00:00",
+    "level": "INFO",
+    "service": "payment-engine",
+    "message": "Платёж по заказу #90415 успешно подтверждён [seq=25]",
+    "trace_id": "tr-pay-1007-1"
+  },
+  {
+    "timestamp": "2026-12-08T20:25:39.004797+00:00",
+    "level": "WARN",
+    "service": "search-indexer",
+    "message": "Очередь индексации каталога выросла до 850 элементов [seq=26]",
+    "trace_id": "tr-srch-1008-1"
+  },
+  {
+    "timestamp": "2026-12-08T20:25:53.004797+00:00",
+    "level": "ERROR",
+    "service": "auth-gateway",
+    "message": "Недоступен кэш сессий Redis: ошибка подключения к узлу redis-cache:6379 [seq=27]",
+    "trace_id": "tr-auth-1009-1"
+  },
+  {
+    "timestamp": "2026-12-08T20:26:07.004797+00:00",
+    "level": "INFO",
+    "service": "auth-gateway",
+    "message": "Обновлён refresh-токен сессии мобильного клиента [seq=28]",
+    "trace_id": "tr-auth-1010-1"
+  },
+  {
+    "timestamp": "2026-12-08T20:26:21.004797+00:00",
+    "level": "INFO",
+    "service": "payment-engine",
+    "message": "Сформирован кассовый чек ОФД для заказа #90415 [seq=29]",
+    "trace_id": "tr-pay-1007-1"
+  },
+  {
+    "timestamp": "2026-12-08T20:26:35.004797+00:00",
+    "level": "WARN",
+    "service": "order-router",
+    "message": "Курьерский слот на 18:00 заполнен на 95%, переключение на резервный интервал [seq=30]",
+    "trace_id": "tr-ord-1011-1"
+  },
+  {
+    "timestamp": "2026-12-08T20:26:49.004797+00:00",
+    "level": "INFO",
+    "service": "auth-gateway",
+    "message": "Успешная проверка JWT токена пользователя user_id=4812 [seq=31]",
+    "trace_id": "tr-auth-1001-2"
+  },
+  {
+    "timestamp": "2026-12-08T20:27:03.004797+00:00",
+    "level": "INFO",
+    "service": "order-router",
+    "message": "Создана заявка на доставку заказа #90411 в складской контур [seq=32]",
+    "trace_id": "tr-ord-1002-2"
+  },
+  {
+    "timestamp": "2026-12-08T20:27:17.004797+00:00",
+    "level": "WARN",
+    "service": "payment-engine",
+    "message": "Повышенная задержка ответа эквайринга (1420 ms), выполнен retry #1 [seq=33]",
+    "trace_id": "tr-pay-1003-2"
+  },
+  {
+    "timestamp": "2026-12-08T20:27:31.004797+00:00",
+    "level": "ERROR",
+    "service": "payment-engine",
+    "message": "Таймаут соединения с банком-эмитентом при списании средств [seq=34]",
+    "trace_id": "trace-err-9f81c42a-2"
+  },
+  {
+    "timestamp": "2026-12-08T20:27:45.004797+00:00",
+    "level": "ERROR",
+    "service": "payment-engine",
+    "message": "Отмена транзакции из-за ошибки таймаута шлюза оплаты [seq=35]",
+    "trace_id": "trace-err-9f81c42a-2"
+  },
+  {
+    "timestamp": "2026-12-08T20:27:59.004797+00:00",
+    "level": "INFO",
+    "service": "search-indexer",
+    "message": "Обновлён поисковый документ карточки товара SKU-77210 [seq=36]",
+    "trace_id": "tr-srch-1004-2"
+  },
+  {
+    "timestamp": "2026-12-08T20:28:13.004797+00:00",
+    "level": "WARN",
+    "service": "auth-gateway",
+    "message": "Превышен порог неудачных попыток входа с IP 10.24.8.19 (rate limit) [seq=37]",
+    "trace_id": "tr-auth-1005-2"
+  },
+  {
+    "timestamp": "2026-12-08T20:28:27.004797+00:00",
+    "level": "ERROR",
+    "service": "order-router",
+    "message": "Сбой сериализации ответа от сервиса остатков: поле warehouse_id пустое [seq=38]",
+    "trace_id": "tr-ord-1006-2"
+  },
+  {
+    "timestamp": "2026-12-08T20:28:41.004797+00:00",
+    "level": "INFO",
+    "service": "order-router",
+    "message": "Статус заказа #90411 переведён в ASSEMBLED [seq=39]",
+    "trace_id": "tr-ord-1002-2"
+  },
+  {
+    "timestamp": "2026-12-08T20:28:55.004797+00:00",
+    "level": "INFO",
+    "service": "payment-engine",
+    "message": "Платёж по заказу #90415 успешно подтверждён [seq=40]",
+    "trace_id": "tr-pay-1007-2"
+  },
+  {
+    "timestamp": "2026-12-08T20:29:09.004797+00:00",
+    "level": "WARN",
+    "service": "search-indexer",
+    "message": "Очередь индексации каталога выросла до 850 элементов [seq=41]",
+    "trace_id": "tr-srch-1008-2"
+  },
+  {
+    "timestamp": "2026-12-08T20:29:23.004797+00:00",
+    "level": "ERROR",
+    "service": "auth-gateway",
+    "message": "Недоступен кэш сессий Redis: ошибка подключения к узлу redis-cache:6379 [seq=42]",
+    "trace_id": "tr-auth-1009-2"
+  },
+  {
+    "timestamp": "2026-12-08T20:29:37.004797+00:00",
+    "level": "INFO",
+    "service": "auth-gateway",
+    "message": "Обновлён refresh-токен сессии мобильного клиента [seq=43]",
+    "trace_id": "tr-auth-1010-2"
+  },
+  {
+    "timestamp": "2026-12-08T20:29:51.004797+00:00",
+    "level": "INFO",
+    "service": "payment-engine",
+    "message": "Сформирован кассовый чек ОФД для заказа #90415 [seq=44]",
+    "trace_id": "tr-pay-1007-2"
+  },
+  {
+    "timestamp": "2026-12-08T20:30:05.004797+00:00",
+    "level": "WARN",
+    "service": "order-router",
+    "message": "Курьерский слот на 18:00 заполнен на 95%, переключение на резервный интервал [seq=45]",
+    "trace_id": "tr-ord-1011-2"
+  }
+]
