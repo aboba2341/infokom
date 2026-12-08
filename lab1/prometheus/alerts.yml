@@ -1,0 +1,36 @@
+groups:
+  - name: pulse-red-alerts
+    rules:
+      - alert: HighErrorShare
+        expr: |
+          100 * sum(rate(pulse_http_errors_total[2m]))
+          / clamp_min(sum(rate(pulse_http_requests_total[2m])), 0.001) > 5
+        for: 10s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Высокая доля 5xx-ошибок (> 5%)"
+          description: "Сервис pulse-api возвращает слишком много серверных ошибок за последние 2 минуты."
+
+      - alert: HighRequestSpike
+        expr: |
+          sum(rate(pulse_http_requests_total[2m])) > 0.5
+        for: 10s
+        labels:
+          severity: warning
+        annotations:
+          summary: "Резкий всплеск трафика (RPS > 0.5)"
+          description: "Интенсивность входящих запросов к pulse-api превысила базовый порог."
+
+      - alert: HighLatencyP95
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum by (le) (rate(pulse_http_duration_seconds_bucket[2m]))
+          ) > 1.0
+        for: 10s
+        labels:
+          severity: warning
+        annotations:
+          summary: "Деградация времени ответа (p95 > 1 с)"
+          description: "95-й перцентиль задержки ответов pulse-api превысил 1 секунду."

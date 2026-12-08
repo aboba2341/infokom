@@ -1,0 +1,15 @@
+global:
+  resolve_timeout: 1m
+
+route:
+  group_by: ["alertname"]
+  group_wait: 5s
+  group_interval: 10s
+  repeat_interval: 15m
+  receiver: "pulse-webhook"
+
+receivers:
+  - name: "pulse-webhook"
+    webhook_configs:
+      - url: "http://webhook:5050/alerts"
+        send_resolved: true
