@@ -1,0 +1,198 @@
+{
+  "id": "payflowReleaseGatekeeper01",
+  "name": "PayFlow — DevOps Release Readiness Gatekeeper (MCP + AI)",
+  "active": true,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "release-audit",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "node-webhook-trigger",
+      "name": "Release Audit Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [180, 300],
+      "webhookId": "payflow-release-audit-wh"
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json;\nconst body = raw.body || raw;\nconst service = (body.service || 'billing-api').trim();\nconst version = (body.version || 'v2.14.0').trim();\nconst requestedBy = (body.requested_by || 'devops.engineer').trim();\nconst now = new Date();\nconst auditId = `REL-${now.getTime().toString().slice(-6)}`;\n\nreturn [{\n  json: {\n    audit_id: auditId,\n    service,\n    version,\n    requested_by: requestedBy,\n    environment: body.environment || 'production',\n    started_at_ms: Date.now(),\n    started_at_iso: now.toISOString(),\n    freeze_window: false\n  }\n}];"
+      },
+      "id": "node-validate-nonai",
+      "name": "Validate & Enrich Request (Non-AI)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [440, 300]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Проведи полный предполетный DevOps-аудит релиза по регламенту скилла release-gatekeeper:\n- audit_id: {{ $json.audit_id }}\n- service: {{ $json.service }}\n- version: {{ $json.version }}\n- requested_by: {{ $json.requested_by }}\n\nВызови по порядку все 4 инструмента из двух MCP-серверов (get_release_commits -> inspect_db_migrations -> check_staging_and_backups -> save_release_report) и в конце верни итоговый вердикт (VERDICT: GO или VERDICT: NO-GO) и краткое резюме.",
+        "options": {
+          "systemMessage": "Ты — DevOps Release Readiness Gatekeeper компании PayFlow. Действуй строго по скиллу release-gatekeeper:\n1. Сначала вызови get_release_commits(service, version).\n2. Затем вызови inspect_db_migrations(service, version).\n3. Затем вызови check_staging_and_backups(service).\n4. Примени правила Gatekeeper Policy:\n   - Правило 1: если есть DROP COLUMN, DROP TABLE или CREATE INDEX без CONCURRENTLY -> строго NO-GO.\n   - Правило 2: если has_migrations=true и last_backup_age_minutes > 120 -> строго NO-GO.\n   - Правило 3: если staging_smoke_tests != 'PASSED' или свободные CPU/RAM < 20% -> строго NO-GO.\n   - Правило 4: иначе вердикт GO.\n5. Обязательно вызови save_release_report(audit_id, service, version, verdict, summary_markdown), где summary_markdown — подробный отчёт на русском языке с 4 разделами (1. Состав релиза, 2. Аудит миграций БД, 3. Инфраструктура и бэкапы, 4. Вердикт и рекомендации).\nВ финальном текстовом ответе обязательно укажи строку 'VERDICT: GO' или 'VERDICT: NO-GO'.",
+          "maxIterations": 10,
+          "returnIntermediateSteps": true
+        }
+      },
+      "id": "node-ai-agent",
+      "name": "Release Gatekeeper AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.8,
+      "position": [720, 300]
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {
+          "baseURL": "https://api.groq.com/openai/v1",
+          "temperature": 0.1,
+          "maxTokens": 4096
+        }
+      },
+      "id": "node-groq-llm",
+      "name": "Groq Cloud LLM",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1,
+      "position": [560, 540],
+      "credentials": {
+        "openAiApi": {
+          "id": "groq-openai-cred-lab5",
+          "name": "Groq OpenAI-Compatible API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sseEndpoint": "http://mcp-git:8081/sse",
+        "authentication": "none",
+        "include": "all"
+      },
+      "id": "node-mcp-git",
+      "name": "MCP #1: git-release-mcp",
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "typeVersion": 1,
+      "position": [760, 540]
+    },
+    {
+      "parameters": {
+        "sseEndpoint": "http://mcp-infra:8082/sse",
+        "authentication": "none",
+        "include": "all"
+      },
+      "id": "node-mcp-infra",
+      "name": "MCP #2: infra-readiness-mcp",
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "typeVersion": 1,
+      "position": [960, 540]
+    },
+    {
+      "parameters": {
+        "jsCode": "const meta = $('Validate & Enrich Request (Non-AI)').first().json;\nconst agentOut = $input.first().json;\nconst text = String(agentOut.output || '');\nconst verdict = text.toUpperCase().includes('NO-GO') ? 'NO-GO' : 'GO';\nconst durationMs = Date.now() - (meta.started_at_ms || Date.now());\n\nreturn [{\n  json: {\n    audit_id: meta.audit_id,\n    service: meta.service,\n    version: meta.version,\n    verdict,\n    duration_ms: durationMs,\n    completed_at: new Date().toISOString(),\n    agent_output: text\n  }\n}];"
+      },
+      "id": "node-receipt-nonai",
+      "name": "Build Release Receipt (Non-AI)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1100, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "firstIncomingItem",
+        "options": {}
+      },
+      "id": "node-respond-webhook",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1340, 300]
+    }
+  ],
+  "connections": {
+    "Release Audit Webhook": {
+      "main": [
+        [
+          {
+            "node": "Validate & Enrich Request (Non-AI)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate & Enrich Request (Non-AI)": {
+      "main": [
+        [
+          {
+            "node": "Release Gatekeeper AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Cloud LLM": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Release Gatekeeper AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MCP #1: git-release-mcp": {
+      "ai_tool": [
+        [
+          {
+            "node": "Release Gatekeeper AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MCP #2: infra-readiness-mcp": {
+      "ai_tool": [
+        [
+          {
+            "node": "Release Gatekeeper AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Release Gatekeeper AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Build Release Receipt (Non-AI)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Release Receipt (Non-AI)": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "saveDataSuccessExecution": "all",
+    "saveDataErrorExecution": "all"
+  }
+}

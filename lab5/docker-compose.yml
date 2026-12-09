@@ -1,0 +1,92 @@
+services:
+  mcp-git:
+    build: ./mcp-git
+    container_name: payflow-mcp-git
+    ports:
+      - "8081:8081"
+
+  mcp-infra:
+    build: ./mcp-infra
+    container_name: payflow-mcp-infra
+    ports:
+      - "8082:8082"
+    environment:
+      REPORTS_DIR: /reports
+    volumes:
+      - ./reports:/reports
+
+  n8n:
+    image: n8nio/n8n:1.88.0
+    container_name: payflow-n8n
+    ports:
+      - "5678:5678"
+    environment:
+      N8N_HOST: localhost
+      N8N_PORT: 5678
+      N8N_PROTOCOL: http
+      WEBHOOK_URL: http://localhost:5678/
+      N8N_METRICS: "true"
+      N8N_METRICS_INCLUDE_DEFAULT_METRICS: "true"
+      N8N_METRICS_INCLUDE_WORKFLOW_ID_LABEL: "true"
+      N8N_METRICS_INCLUDE_API_ENDPOINTS: "true"
+      EXECUTIONS_DATA_SAVE_ON_SUCCESS: all
+      EXECUTIONS_DATA_SAVE_ON_ERROR: all
+      EXECUTIONS_DATA_SAVE_MANUAL_EXECUTIONS: "true"
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_PERSONALIZATION_ENABLED: "false"
+    volumes:
+      - n8n-data:/home/node/.n8n
+      - ./workflow.json:/seed/workflow.json:ro
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        n8n import:workflow --input=/seed/workflow.json || true
+        n8n update:workflow --id=payflowReleaseGatekeeper01 --active=true || true
+        exec n8n start
+    depends_on:
+      - mcp-git
+      - mcp-infra
+
+  release-portal:
+    build: ./release-portal
+    container_name: payflow-release-portal
+    ports:
+      - "8090:8090"
+    environment:
+      N8N_WEBHOOK_URL: http://n8n:5678/webhook/release-audit
+      REPORTS_DIR: /reports
+    volumes:
+      - ./reports:/reports
+    depends_on:
+      - n8n
+
+  prometheus:
+    image: prom/prometheus:v3.2.1
+    container_name: payflow-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    depends_on:
+      - n8n
+      - mcp-git
+      - mcp-infra
+      - release-portal
+
+  grafana:
+    image: grafana/grafana:11.5.2
+    container_name: payflow-grafana
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - grafana-data:/var/lib/grafana
+    depends_on:
+      - prometheus
+
+volumes:
+  n8n-data:
+  grafana-data:

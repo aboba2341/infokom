@@ -1,0 +1,20 @@
+[
+  {
+    "audit_id": "REL-909412",
+    "service": "payout-worker",
+    "version": "v2.15.0-rc1",
+    "verdict": "NO-GO",
+    "file": "REL-909412_payout-worker_v2.15.0-rc1.md",
+    "created_at": "2026-12-09 06:48:33 UTC",
+    "summary_markdown": "# Предполетный DevOps‑аудит релиза\n\n## 1. Состав релиза\n- **f10d88a** – max.volkov – refactor(payouts): переход на новый формат реквизитов СБП (изменено 7 файлов)\n- **b94e112** – max.volkov – chore(db): удаление устаревшей колонки legacy_iban и индекс статуса (изменено 2 файла)\n\n## 2. Аудит миграций БД\n- **Наличие миграций:** Да (`has_migrations = true`)\n- **Файлы миграций:** `migrations/20261209_02_drop_legacy_iban.sql`\n- **SQL‑preview:** `ALTER TABLE payouts DROP COLUMN legacy_iban; CREATE INDEX idx_payouts_status ON payouts (status);`\n- **Обнаруженные деструктивные операции:**\n  - `DROP COLUMN legacy_iban` – ломает обратную совместимость при откате.\n  - `CREATE INDEX idx_payouts_status` **без CONCURRENTLY** – блокирует таблицу на запись.\n- **Оценка риска:** CRITICAL\n- **Соответствие политике Gatekeeper:** **Rule 1** нарушено → **строгий NO‑GO**.\n\n## 3. Инфраструктура и бэкапы\n- **Staging smoke‑tests:** PASSED (31/31)\n- **Возраст последнего бэкапа:** 315 минут (> 120 мин) → **Rule 2** нарушено.\n- **Запас ресурсов кластера:** CPU 38 % свободно, RAM 35 % свободно (достаточно).\n\n## 4. Вердикт и рекомендации\n- **Вердикт:** **NO‑GO**\n- **Рекомендации:**\n  1. Переписать миграцию: использовать `DROP COLUMN` только после полной миграции данных или добавить обратный скрипт; создать индекс с `CONCURRENTLY`.\n  2. Обеспечить актуальный бэкап: возраст последнего бэкапа должен быть ≤ 120 мин перед релизом.\n  3. После исправления миграций повторно пройти проверку Gatekeeper.\n"
+  },
+  {
+    "audit_id": "REL-408951",
+    "service": "billing-api",
+    "version": "v2.14.0",
+    "verdict": "GO",
+    "file": "REL-408951_billing-api_v2.14.0.md",
+    "created_at": "2026-12-09 06:40:17 UTC",
+    "summary_markdown": "# Предполетный DevOps‑аудит релиза\n\n## 1. Состав релиза\n- **a91f4c2** – ivan.petrov – feat(fx): кэширование курсов валют ЦБ в Redis с TTL 5 минут (изменено 4 файла)\n- **c48b019** – anna.sokolova – perf(invoices): неблокирующий индекс по org_id и created_at (изменено 2 файла)\n- **e72d310** – ivan.petrov – fix(rounding): исправлено банковское округление НДС в копейках (изменено 3 файла)\n\n## 2. Аудит миграций БД\n- Миграций: **1** (`migrations/20261209_01_add_idx_invoices.sql`)\n- SQL‑preview: `CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_invoices_org_created ON invoices (org_id, created_at);`\n- Деструктивных операций (DROP COLUMN/TABLE) не обнаружено.\n- Индекс создаётся **CONCURRENTLY**, что соответствует требованиям политики.\n- Уровень риска: **LOW**.\n\n## 3. Инфраструктура и бэкапы\n- Статус smoke‑тестов на staging: **PASSED** (48/48).\n- Возраст последнего бэкапа БД: **24 минут** (меньше 120 мин).\n- Свободные ресурсы кластера: CPU **46 %**, RAM **41 %** (выше порога 20 %).\n- Канареечные 5xx: 0.02 % (в пределах нормы).\n\n## 4. Вердикт и рекомендации\n- **VERDICT: GO** – релиз соответствует всем требованиям Gatekeeper Policy.\n- Рекомендации: продолжать мониторинг производительности после деплоя, убедиться в своевременном выполнении следующих резервных копий и поддерживать текущий уровень ресурсов кластера.\n"
+  }
+]
